@@ -110,10 +110,10 @@ services:
       - key: CORS_ALLOWED_ORIGINS
         sync: false
       - key: MS_USUARIOS_URL
-        value: https://bicisafe-ms-usuarios.onrender.com
+        value: https://bicisafe-ms-usuarios-hic3.onrender.com
       - key: MS_RUTAS_URL
         value: https://bicisafe-ms-rutas.onrender.com
       - key: MS_INCIDENTES_URL
-        value: https://bicisafe-ms-incidentes.onrender.com
+        value: https://bicisafe-ms-incidentes-c1pi.onrender.com
       - key: MS_ALERTAS_URL
-        value: https://bicisafe-ms-alertas.onrender.com
+        value: https://bicisafe-ms-alertas-5314.onrender.com
