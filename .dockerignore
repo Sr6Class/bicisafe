@@ -1,0 +1,9 @@
+.git
+.gitignore
+evidencias-pruebas/
+*.docx
+frontend/
+node_modules/
+**/target/
+.env
+.env.local

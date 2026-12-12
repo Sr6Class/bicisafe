@@ -1,0 +1,20 @@
+spring:
+  application:
+    name: bicisafe-alertas
+  config:
+    import: classpath:application-core.yml
+  flyway:
+    enabled: false
+    locations: classpath:db/migration
+
+server:
+  port: ${PORT:8084}
+
+app:
+  modulo: alertas
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

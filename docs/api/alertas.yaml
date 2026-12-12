@@ -1,0 +1,46 @@
+openapi: 3.0.3
+info:
+  title: BiciSafe — ms-alertas
+  version: 1.0.0
+  description: "Gestión de rutas guardadas por el ciclista (máx. 10) y alertas por correo cuando un incidente CONFIRMADO está a menos de 500 m de una ruta."
+servers:
+  - url: http://localhost:8084
+paths:
+  /api/rutas/guardadas:
+    get:
+      summary: Listar rutas guardadas del usuario
+      security: [{ bearerAuth: [] }]
+      responses: { '200': { description: Lista de rutas frecuentes } }
+    post:
+      summary: Guardar nueva ruta frecuente
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          'application/json':
+            schema:
+              type: object
+              properties:
+                nombre: { type: string }
+                origenNombre: { type: string }
+                destinoNombre: { type: string }
+                latOrigen: { type: number }
+                lngOrigen: { type: number }
+                latDestino: { type: number }
+                lngDestino: { type: number }
+                distanciaKm: { type: number }
+                duracionMin: { type: integer }
+                puntos: { type: array, items: { type: array, items: { type: number } } }
+      responses: { '201': { description: Ruta guardada } }
+  /api/rutas/guardadas/{id}:
+    get:
+      summary: Obtener ruta guardada por ID
+      security: [{ bearerAuth: [] }]
+      responses: { '200': { description: Ruta guardada } }
+    delete:
+      summary: Eliminar ruta guardada
+      security: [{ bearerAuth: [] }]
+      responses: { '200': { description: Ruta eliminada } }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }

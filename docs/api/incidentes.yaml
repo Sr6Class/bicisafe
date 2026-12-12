@@ -1,0 +1,97 @@
+openapi: 3.0.3
+info:
+  title: BiciSafe — ms-incidentes
+  version: 1.0.0
+  description: "Reporte, validación comunitaria y administración de incidentes viales. Incluye subida opcional de fotos y panel ADMIN (parámetros, categorías, estadísticas)."
+servers:
+  - url: http://localhost:8083
+paths:
+  /api/incidentes/activos:
+    get:
+      summary: Incidentes activos para el mapa
+      responses: { '200': { description: Lista de incidentes vigentes } }
+  /api/incidentes:
+    get:
+      summary: Todos los incidentes (incluido historial)
+      responses: { '200': { description: Lista completa } }
+    post:
+      summary: Reportar nuevo incidente (JSON)
+      security: [{ bearerAuth: [] }]
+      responses: { '201': { description: Incidente creado } }
+  /api/incidentes/con-foto:
+    post:
+      summary: Reportar incidente con foto opcional (multipart)
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                incidente: { $ref: '#/components/schemas/IncidenteRequest' }
+                foto: { type: string, format: binary, description: "JPG/PNG, máx. 2 MB" }
+      responses: { '201': { description: Incidente creado con foto } }
+  /api/incidentes/en-ruta:
+    post:
+      summary: Filtrar incidentes activos a menos de 150 m de una ruta
+      responses: { '200': { description: Incidentes cercanos } }
+  /api/incidentes/{id}/confirmar:
+    post:
+      summary: Votar confirmación de incidente
+      security: [{ bearerAuth: [] }]
+      responses: { '200': { description: Estado actualizado } }
+  /api/incidentes/{id}/resolver:
+    post:
+      summary: Votar resolución de incidente
+      security: [{ bearerAuth: [] }]
+      responses: { '200': { description: Estado actualizado } }
+  /api/incidentes/{id}/denunciar:
+    post:
+      summary: Denunciar incidente como falso o duplicado
+      security: [{ bearerAuth: [] }]
+      responses: { '200': { description: Estado actualizado } }
+  /api/v1/admin/parametros:
+    get:
+      summary: Listar parámetros comunitarios
+      security: [{ bearerAuth: [] }]
+      responses: { '200': { description: Umbrales vigentes } }
+    put:
+      summary: Actualizar parámetro (aplica sin reiniciar)
+      security: [{ bearerAuth: [] }]
+      responses: { '200': { description: Parámetro actualizado } }
+  /api/v1/admin/categorias:
+    get:
+      summary: Catálogo de categorías
+      security: [{ bearerAuth: [] }]
+      responses: { '200': { description: Lista de categorías } }
+    post:
+      summary: Crear nueva categoría
+      security: [{ bearerAuth: [] }]
+      responses: { '201': { description: Categoría creada } }
+  /api/v1/admin/estadisticas/incidentes:
+    get:
+      summary: Estadísticas de incidentes (por distrito, categoría, estado)
+      parameters:
+        - { name: desde, in: query, schema: { type: string, format: date-time } }
+        - { name: hasta, in: query, schema: { type: string, format: date-time } }
+      security: [{ bearerAuth: [] }]
+      responses: { '200': { description: Conteos agrupados } }
+  /api/v1/admin/estadisticas/usuarios:
+    get:
+      summary: Estadísticas de usuarios (por rol y estado)
+      security: [{ bearerAuth: [] }]
+      responses: { '200': { description: Conteos agrupados } }
+components:
+  schemas:
+    IncidenteRequest:
+      type: object
+      properties:
+        categoria: { type: string }
+        titulo: { type: string, maxLength: 120 }
+        descripcion: { type: string, maxLength: 120 }
+        ubicacionTexto: { type: string, maxLength: 200 }
+        latitud: { type: number }
+        longitud: { type: number }
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }

@@ -1,0 +1,20 @@
+spring:
+  application:
+    name: bicisafe-usuarios
+  config:
+    import: classpath:application-core.yml
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+server:
+  port: ${PORT:8081}
+
+app:
+  modulo: usuarios
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

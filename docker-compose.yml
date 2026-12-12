@@ -1,0 +1,122 @@
+services:
+  postgres:
+    image: postgis/postgis:16-3.4
+    container_name: bicisafe-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: bicisafe
+      POSTGRES_USER: ${DB_USERNAME:-user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-1234}
+    ports:
+      - "5432:5432"
+    volumes:
+      - bicisafe-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-user} -d bicisafe"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Fase 1: los cuatro servicios comparten la misma PostgreSQL.
+  # Solo ms-usuarios ejecuta Flyway (V1..V5); los demás tienen flyway.enabled=false.
+  ms-usuarios:
+    build:
+      context: .
+      dockerfile: services/ms-usuarios/Dockerfile
+    container_name: bicisafe-ms-usuarios
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      DB_URL: jdbc:postgresql://postgres:5432/bicisafe
+      DB_USERNAME: ${DB_USERNAME:-user}
+      DB_PASSWORD: ${DB_PASSWORD:-1234}
+      JWT_SECRET: ${JWT_SECRET:-bicisafe-dev-secret-cambiar-en-produccion-0123456789}
+    ports:
+      - "8081:8081"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  ms-rutas:
+    build:
+      context: .
+      dockerfile: services/ms-rutas/Dockerfile
+    container_name: bicisafe-ms-rutas
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      DB_URL: jdbc:postgresql://postgres:5432/bicisafe
+      DB_USERNAME: ${DB_USERNAME:-user}
+      DB_PASSWORD: ${DB_PASSWORD:-1234}
+      JWT_SECRET: ${JWT_SECRET:-bicisafe-dev-secret-cambiar-en-produccion-0123456789}
+      ORS_API_KEY: ${ORS_API_KEY:-}
+    ports:
+      - "8082:8082"
+    depends_on:
+      ms-usuarios:
+        condition: service_started
+
+  ms-incidentes:
+    build:
+      context: .
+      dockerfile: services/ms-incidentes/Dockerfile
+    container_name: bicisafe-ms-incidentes
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      DB_URL: jdbc:postgresql://postgres:5432/bicisafe
+      DB_USERNAME: ${DB_USERNAME:-user}
+      DB_PASSWORD: ${DB_PASSWORD:-1234}
+      JWT_SECRET: ${JWT_SECRET:-bicisafe-dev-secret-cambiar-en-produccion-0123456789}
+      SUPABASE_URL: ${SUPABASE_URL:-}
+      SUPABASE_STORAGE_BUCKET: ${SUPABASE_STORAGE_BUCKET:-bicisafe-fotos}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:-}
+    ports:
+      - "8083:8083"
+    depends_on:
+      ms-usuarios:
+        condition: service_started
+
+  ms-alertas:
+    build:
+      context: .
+      dockerfile: services/ms-alertas/Dockerfile
+    container_name: bicisafe-ms-alertas
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      DB_URL: jdbc:postgresql://postgres:5432/bicisafe
+      DB_USERNAME: ${DB_USERNAME:-user}
+      DB_PASSWORD: ${DB_PASSWORD:-1234}
+      JWT_SECRET: ${JWT_SECRET:-bicisafe-dev-secret-cambiar-en-produccion-0123456789}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+    ports:
+      - "8084:8084"
+    depends_on:
+      ms-usuarios:
+        condition: service_started
+
+  gateway:
+    build:
+      context: .
+      dockerfile: services/gateway/Dockerfile
+    container_name: bicisafe-gateway
+    restart: unless-stopped
+    environment:
+      JWT_SECRET: ${JWT_SECRET:-bicisafe-dev-secret-cambiar-en-produccion-0123456789}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:5173}
+      MS_USUARIOS_URL: http://ms-usuarios:8081
+      MS_RUTAS_URL: http://ms-rutas:8082
+      MS_INCIDENTES_URL: http://ms-incidentes:8083
+      MS_ALERTAS_URL: http://ms-alertas:8084
+    ports:
+      - "8080:8080"
+    depends_on:
+      - ms-usuarios
+      - ms-rutas
+      - ms-incidentes
+      - ms-alertas
+
+volumes:
+  bicisafe-pgdata:

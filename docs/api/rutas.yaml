@@ -1,0 +1,35 @@
+openapi: 3.0.3
+info:
+  title: BiciSafe — ms-rutas
+  version: 1.0.0
+  description: "Búsqueda de lugares en Lima (Nominatim) y planificación de rutas ciclistas (ORS)."
+servers:
+  - url: http://localhost:8082
+paths:
+  /api/lugares/buscar:
+    get:
+      summary: Sugerencias de direcciones en Lima
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema: { type: string }
+          description: Texto de búsqueda (mín. 3 caracteres)
+      responses:
+        '200':
+          description: Hasta 6 lugares con coordenadas
+  /api/rutas/planificar:
+    post:
+      summary: Calcular ruta ciclista entre dos puntos
+      requestBody:
+        required: true
+        content:
+          'application/json':
+            schema:
+              type: object
+              properties:
+                origen: { type: object, properties: { lat: { type: number }, lng: { type: number } } }
+                destino: { type: object, properties: { lat: { type: number }, lng: { type: number } } }
+      responses:
+        '200':
+          description: Trazado, distancia, duración y perfil de elevación

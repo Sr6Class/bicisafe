@@ -1,0 +1,25 @@
+digraph C4_BiciSafe_fase1 {
+  rankdir=LR;
+  graph [fontname="Helvetica", fontsize=10];
+  node [shape=box, style="rounded,filled", fillcolor="#E8F5E9", fontname="Helvetica", fontsize=9];
+  edge [fontname="Helvetica", fontsize=8];
+
+  SPA [label="SPA React (frontend)\nVite + Leaflet\n:3000 / Vercel"];
+  GW [label="API Gateway (Spring Cloud Gateway)\n:8080\nrutas/CORS/rate limit/JWT/correlación"];
+  US [label="ms-usuarios\n:8081\nE1: auth y perfiles"];
+  RT [label="ms-rutas\n:8082\nE2: ORS + Nominatim"];
+  IN [label="ms-incidentes\n:8083\nE3 + E5: incidentes y admin"];
+  AL [label="ms-alertas\n:8084\nE4: rutas guardadas y correo"];
+  DB [label="PostgreSQL + PostGIS\nbicisafe (compartida en fase 1)"];
+  ORS [label="OpenRouteService"];
+  NM [label="Nominatim"];
+  SB [label="Supabase Storage"];
+
+  SPA -> GW [label="HTTPS /api/**"];
+  GW -> US [label="/api/auth/**, /api/usuarios/**"];
+  GW -> RT [label="/api/lugares/**, /api/rutas/**"];
+  GW -> AL [label="/api/rutas/guardadas/**"];
+  GW -> IN [label="/api/incidentes/**, /api/v1/admin/**"];
+  US -> DB; RT -> DB; IN -> DB; AL -> DB;
+  RT -> ORS; RT -> NM; IN -> SB;
+}

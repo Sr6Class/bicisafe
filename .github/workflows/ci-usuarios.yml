@@ -1,0 +1,23 @@
+name: CI ms-usuarios
+
+on:
+  push:
+    branches: [main, develop]
+    paths: ['services/ms-usuarios/**', 'libs/bicisafe-commons/**', 'pom.xml']
+  pull_request:
+    paths: ['services/ms-usuarios/**', 'libs/bicisafe-commons/**', 'pom.xml']
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: '21', cache: maven }
+      - run: ./mvnw -B -pl services/ms-usuarios -am test
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t bicisafe-ms-usuarios:ci -f services/ms-usuarios/Dockerfile .

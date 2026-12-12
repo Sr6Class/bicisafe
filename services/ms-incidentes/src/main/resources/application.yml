@@ -1,0 +1,20 @@
+spring:
+  application:
+    name: bicisafe-incidentes
+  config:
+    import: classpath:application-core.yml
+  flyway:
+    enabled: false
+    locations: classpath:db/migration
+
+server:
+  port: ${PORT:8083}
+
+app:
+  modulo: incidentes
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

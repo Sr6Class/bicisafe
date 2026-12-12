@@ -1,0 +1,56 @@
+openapi: 3.0.3
+info:
+  title: BiciSafe — ms-usuarios
+  version: 1.0.0
+  description: "Gestión de cuentas, autenticación JWT, verificación por correo y recuperación de contraseña."
+servers:
+  - url: http://localhost:8081
+paths:
+  /api/auth/registro:
+    post:
+      summary: Registrar nuevo ciclista
+      requestBody: { required: true, content: { 'application/json': { schema: { $ref: '#/components/schemas/SolicitudRegistro' } } } }
+      responses: { '200': { description: Mensaje de éxito } }
+  /api/auth/verificar:
+    get:
+      summary: Confirmar correo con token
+      parameters: [{ name: token, in: query, required: true, schema: { type: string } }]
+      responses: { '200': { description: Cuenta activada } }
+  /api/auth/login:
+    post:
+      summary: Iniciar sesión
+      requestBody: { required: true, content: { 'application/json': { schema: { $ref: '#/components/schemas/SolicitudLogin' } } } }
+      responses: { '200': { description: JWT + perfil } }
+  /api/auth/recuperar-password:
+    post:
+      summary: Solicitar enlace de recuperación
+      responses: { '200': { description: Correo enviado } }
+  /api/auth/restablecer-password:
+    post:
+      summary: Restablecer contraseña con token
+      responses: { '200': { description: Contraseña actualizada } }
+  /api/usuarios/me:
+    get:
+      summary: Perfil del usuario autenticado
+      security: [{ bearerAuth: [] }]
+      responses: { '200': { description: Datos del usuario } }
+  /api/usuarios/perfil:
+    get:
+      summary: Perfil completo con reputación
+      security: [{ bearerAuth: [] }]
+      responses: { '200': { description: Perfil + reputación } }
+  /api/usuarios/me:
+    delete:
+      summary: Eliminar cuenta (RNF-10)
+      security: [{ bearerAuth: [] }]
+      responses: { '200': { description: Cuenta eliminada } }
+components:
+  schemas:
+    SolicitudRegistro:
+      type: object
+      properties: { correo: { type: string }, password: { type: string }, nombre: { type: string } }
+    SolicitudLogin:
+      type: object
+      properties: { correo: { type: string }, password: { type: string } }
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }

@@ -1,0 +1,23 @@
+name: CI Gateway
+
+on:
+  push:
+    branches: [main, develop]
+    paths: ['services/gateway/**', 'libs/bicisafe-commons/**', 'pom.xml']
+  pull_request:
+    paths: ['services/gateway/**', 'libs/bicisafe-commons/**', 'pom.xml']
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: '21', cache: maven }
+      - run: ./mvnw -B -pl services/gateway -am test
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t bicisafe-gateway:ci -f services/gateway/Dockerfile .

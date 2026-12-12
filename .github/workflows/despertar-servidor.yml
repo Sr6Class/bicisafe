@@ -1,0 +1,23 @@
+name: Despertar servidor
+
+# Workflow manual: llama a /actuator/health para despertar la instancia gratuita
+# antes de exponerla públicamente (los servicios PaaS suspenden las apps inactivas).
+on:
+  workflow_dispatch:
+
+jobs:
+  despertar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verificar disponibilidad
+        env:
+          BASE_URL: ${{ secrets.BICISAFE_BASE_URL || vars.BICISAFE_BASE_URL }}
+        run: |
+          if [ -z "$BASE_URL" ]; then
+            echo "Configura BICISAFE_BASE_URL como secret o variable del repositorio."
+            exit 1
+          fi
+          URL="${BASE_URL%/}/actuator/health"
+          echo "Consultando $URL"
+          curl --fail --silent --show-error --location \
+            --retry 8 --retry-delay 5 --retry-connrefused "$URL"

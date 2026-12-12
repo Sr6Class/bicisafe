@@ -1,0 +1,54 @@
+openapi: 3.0.3
+info:
+  title: BiciSafe API (gateway)
+  version: 1.0.0
+  description: Contrato público enrutado por el gateway a los cuatro servicios.
+servers:
+  - url: http://localhost:8080
+paths:
+  /api/auth/login:
+    post:
+      summary: Iniciar sesión (ms-usuarios)
+      responses:
+        '200': { description: JWT y perfil }
+  /api/usuarios/perfil:
+    get:
+      summary: Perfil y reputación (ms-usuarios)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Perfil del ciclista }
+  /api/lugares/buscar:
+    get:
+      summary: Sugerencias de direcciones en Lima (ms-rutas)
+      parameters:
+        - { name: q, in: query, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Hasta 6 lugares desde 3 caracteres }
+  /api/rutas/planificar:
+    post:
+      summary: Planificar ruta en bicicleta (ms-rutas)
+      responses:
+        '200': { description: Trazado, distancia y perfil de elevación }
+  /api/rutas/guardadas:
+    get:
+      summary: Rutas frecuentes del usuario (ms-alertas)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Lista de rutas guardadas }
+  /api/incidentes/activos:
+    get:
+      summary: Incidentes activos para el mapa (ms-incidentes)
+      responses:
+        '200': { description: Lista de incidentes vigentes }
+  /api/v1/admin/parametros:
+    get:
+      summary: Parámetros comunitarios (solo ADMIN, ms-incidentes)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Umbrales vigentes }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

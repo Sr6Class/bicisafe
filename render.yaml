@@ -1,0 +1,119 @@
+# Render Blueprint para BiciSafe Lima (Plan Gratuito - 5 servicios Docker)
+# Conecta tu repositorio de GitHub en Render -> Blueprints -> New Blueprint Instance.
+# Solo tendrás que escribir los secretos marcados con sync: false (DB_PASSWORD, CORS_ALLOWED_ORIGINS, FRONTEND_URL).
+
+services:
+  - type: web
+    name: bicisafe-ms-usuarios
+    runtime: docker
+    plan: free
+    dockerfilePath: ./services/ms-usuarios/Dockerfile
+    dockerContext: .
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: JAVA_TOOL_OPTIONS
+        value: -Xmx350m -XX:+UseSerialGC
+      - key: DB_URL
+        value: jdbc:postgresql://aws-1-us-east-2.pooler.supabase.com:5432/postgres?sslmode=require
+      - key: DB_USERNAME
+        value: postgres.jruiutlwnvyjfkenvlbb
+      - key: DB_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
+
+  - type: web
+    name: bicisafe-ms-rutas
+    runtime: docker
+    plan: free
+    dockerfilePath: ./services/ms-rutas/Dockerfile
+    dockerContext: .
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: JAVA_TOOL_OPTIONS
+        value: -Xmx350m -XX:+UseSerialGC
+      - key: DB_URL
+        value: jdbc:postgresql://aws-1-us-east-2.pooler.supabase.com:5432/postgres?sslmode=require
+      - key: DB_USERNAME
+        value: postgres.jruiutlwnvyjfkenvlbb
+      - key: DB_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: ORS_API_KEY
+        value: ""
+
+  - type: web
+    name: bicisafe-ms-incidentes
+    runtime: docker
+    plan: free
+    dockerfilePath: ./services/ms-incidentes/Dockerfile
+    dockerContext: .
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: JAVA_TOOL_OPTIONS
+        value: -Xmx350m -XX:+UseSerialGC
+      - key: DB_URL
+        value: jdbc:postgresql://aws-1-us-east-2.pooler.supabase.com:5432/postgres?sslmode=require
+      - key: DB_USERNAME
+        value: postgres.jruiutlwnvyjfkenvlbb
+      - key: DB_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+
+  - type: web
+    name: bicisafe-ms-alertas
+    runtime: docker
+    plan: free
+    dockerfilePath: ./services/ms-alertas/Dockerfile
+    dockerContext: .
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: JAVA_TOOL_OPTIONS
+        value: -Xmx350m -XX:+UseSerialGC
+      - key: DB_URL
+        value: jdbc:postgresql://aws-1-us-east-2.pooler.supabase.com:5432/postgres?sslmode=require
+      - key: DB_USERNAME
+        value: postgres.jruiutlwnvyjfkenvlbb
+      - key: DB_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+
+  - type: web
+    name: bicisafe-gateway
+    runtime: docker
+    plan: free
+    dockerfilePath: ./services/gateway/Dockerfile
+    dockerContext: .
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: JAVA_TOOL_OPTIONS
+        value: -Xmx350m -XX:+UseSerialGC
+      - key: JWT_SECRET
+        sync: false
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+      - key: MS_USUARIOS_URL
+        value: https://bicisafe-ms-usuarios.onrender.com
+      - key: MS_RUTAS_URL
+        value: https://bicisafe-ms-rutas.onrender.com
+      - key: MS_INCIDENTES_URL
+        value: https://bicisafe-ms-incidentes.onrender.com
+      - key: MS_ALERTAS_URL
+        value: https://bicisafe-ms-alertas.onrender.com
